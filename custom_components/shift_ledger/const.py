@@ -1,17 +1,21 @@
-"""Constants for Shift Planner."""
+"""Constants for Shift Ledger."""
 
 from __future__ import annotations
 
 import re
 from typing import Final
 
-DOMAIN: Final = "shift_planner"
-VERSION: Final = "0.7.1"
+DOMAIN: Final = "shift_ledger"
+VERSION: Final = "0.8.0"
 
 CONF_CALENDAR: Final = "calendar_entity"
 CONF_PERSON: Final = "person_entity"
 CONF_HOLIDAY_CALENDAR: Final = "holiday_calendar"
 CONF_MODELS: Final = "models"
+# Entry id of the Shift Planner planning this one was imported from: its events
+# (tag [shift_planner:<legacy id>:...]) keep being read, replaced and cleared.
+CONF_LEGACY_ENTRY: Final = "legacy_entry_id"
+LEGACY_DOMAIN: Final = "shift_planner"
 
 # Notifications (0.7.1)
 CONF_NOTIFY_TARGET: Final = "notify_target"  # reminders for the planning's person
@@ -28,8 +32,8 @@ TOMORROW_MODES: Final = [TOMORROW_CHANGES, TOMORROW_ALWAYS, TOMORROW_NEVER]
 DEFAULT_REMINDER_TIME: Final = "19:00:00"
 DEFAULT_LEAVE_DAYS: Final = "7,5,3,1"
 MAX_LEAVE_DAYS: Final = 14
-EVENT_REMINDER: Final = "shift_planner_reminder"
-EVENT_ALERT: Final = "shift_planner_alert"
+EVENT_REMINDER: Final = "shift_ledger_reminder"
+EVENT_ALERT: Final = "shift_ledger_alert"
 
 # Model fields
 M_ID: Final = "id"
@@ -69,16 +73,16 @@ ABSENCE_TYPES: Final = [DAY_REST, DAY_LEAVE, DAY_SICK, DAY_HOLIDAY, DAY_OTHER]
 DAY_TYPES: Final = [DAY_WORK, *ABSENCE_TYPES, DAY_NONE]
 
 # Tag written in the description of every event created by the integration.
-# [shift_planner:<entry_id>:<model_id>:<YYYY-MM-DD>]
+# [shift_ledger:<entry_id>:<model_id>:<YYYY-MM-DD>]
 TAG_RE: Final = re.compile(
-    r"\[shift_planner:(?P<entry>[^:\]]+):(?P<model>[^:\]]+):"
+    r"\[(?P<prefix>shift_ledger|shift_planner):(?P<entry>[^:\]]+):(?P<model>[^:\]]+):"
     r"(?P<day>\d{4}-\d{2}-\d{2})\]"
 )
 
 UPDATE_INTERVAL_SECONDS: Final = 60
 LOOKAHEAD_DAYS: Final = 14
 
-CARD_URL: Final = "/shift_planner/shift-planner-card.js"
+CARD_URL: Final = "/shift_ledger/shift-ledger-card.js"
 
 SERVICE_APPLY_MODEL: Final = "apply_model"
 SERVICE_CLEAR_DAYS: Final = "clear_days"

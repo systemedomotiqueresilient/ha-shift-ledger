@@ -14,7 +14,9 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements_test.txt
       - run: ruff check . && ruff format --check .
-      - run: pytest --cov=custom_components.shift_planner --cov-fail-under=50
+      - run: python tools/check_manifest.py custom_components/shift_ledger/manifest.json VERSION
+      - run: python tools/iqs_check.py custom_components/shift_ledger
+      - run: pytest --cov
 
   card:
     runs-on: ubuntu-latest

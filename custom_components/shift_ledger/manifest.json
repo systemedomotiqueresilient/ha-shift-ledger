@@ -1,6 +1,6 @@
 {
-  "domain": "shift_planner",
-  "name": "Shift Planner",
+  "domain": "shift_ledger",
+  "name": "Shift Ledger",
   "after_dependencies": [
     "frontend",
     "holiday",
@@ -18,10 +18,10 @@
     "calendar",
     "websocket_api"
   ],
-  "documentation": "https://github.com/systemedomotiqueresilient/ha-shift-planner",
+  "documentation": "https://github.com/systemedomotiqueresilient/ha-shift-ledger",
   "integration_type": "service",
   "iot_class": "calculated",
-  "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-shift-planner/issues",
+  "issue_tracker": "https://github.com/systemedomotiqueresilient/ha-shift-ledger/issues",
   "requirements": [],
-  "version": "0.7.1"
+  "version": "0.8.0"
 }

@@ -10,10 +10,10 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.setup import async_setup_component
 import pytest
 
-from custom_components.shift_planner.const import DOMAIN
-from custom_components.shift_planner.export import render_csv, render_pdf
-from custom_components.shift_planner.pdf import SimplePdf, text_width
-from custom_components.shift_planner.report import async_build_report
+from custom_components.shift_ledger.const import DOMAIN
+from custom_components.shift_ledger.export import render_csv, render_pdf
+from custom_components.shift_ledger.pdf import SimplePdf, text_width
+from custom_components.shift_ledger.report import async_build_report
 
 NOW = "2026-12-01 08:00:00+01:00"
 
@@ -107,11 +107,11 @@ async def test_export_service(hass: HomeAssistant, planner, tmp_path) -> None:
 @pytest.mark.freeze_time(NOW)
 async def test_download_view(hass: HomeAssistant, planner, hass_client) -> None:
     assert await async_setup_component(hass, "http", {})
-    from custom_components.shift_planner.export import ShiftPlannerExportView
+    from custom_components.shift_ledger.export import ShiftLedgerExportView
 
-    hass.http.register_view(ShiftPlannerExportView())
+    hass.http.register_view(ShiftLedgerExportView())
     client = await hass_client()
-    base = f"/api/shift_planner/export/{planner.entry_id}"
+    base = f"/api/shift_ledger/export/{planner.entry_id}"
     resp = await client.get(f"{base}/2026-11.pdf")
     assert resp.status == HTTPStatus.OK
     assert resp.headers["Content-Type"] == "application/pdf"

@@ -10,7 +10,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .entity import ShiftPlannerEntity
+from .entity import ShiftLedgerEntity
+
+# Read-only entities fed by the coordinator: no limit needed.
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -22,7 +25,7 @@ async def async_setup_entry(
     async_add_entities([AtWorkBinarySensor(entry.runtime_data, "at_work")])
 
 
-class AtWorkBinarySensor(ShiftPlannerEntity, BinarySensorEntity):
+class AtWorkBinarySensor(ShiftLedgerEntity, BinarySensorEntity):
     """On during work segments, off during a fixed break and outside shifts."""
 
     _attr_icon = "mdi:briefcase-clock"

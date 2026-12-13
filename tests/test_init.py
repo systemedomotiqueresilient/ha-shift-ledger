@@ -6,7 +6,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 import pytest
 
-from custom_components.shift_planner.const import DOMAIN
+from custom_components.shift_ledger.const import DOMAIN
 
 from .conftest import CAL
 

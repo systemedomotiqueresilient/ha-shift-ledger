@@ -1,14 +1,14 @@
 /*
- * Shift Planner card — pick a shift model, tap the days.
- * Served by the shift_planner integration, no build step, no dependency.
+ * Shift Ledger card — pick a shift model, tap the days.
+ * Served by the shift_ledger integration, no build step, no dependency.
  */
-const CARD_VERSION = "0.7.1";
+const CARD_VERSION = "0.8.0";
 
 const I18N = {
   fr: {
     eraser: "Gomme",
     worked: "Travail effectif du mois",
-    noPlanning: "Aucun planning Shift Planner chargé.",
+    noPlanning: "Aucun planning Shift Ledger chargé.",
     noModel: "Aucun modèle : ajoutez-en dans les options de l'intégration.",
     error: "Écriture impossible",
     hint: "Choisissez un modèle puis touchez les jours. Toucher à nouveau un jour l'efface.",
@@ -33,7 +33,7 @@ const I18N = {
   en: {
     eraser: "Eraser",
     worked: "Worked this month",
-    noPlanning: "No Shift Planner planning loaded.",
+    noPlanning: "No Shift Ledger planning loaded.",
     noModel: "No model yet: add some in the integration options.",
     error: "Could not save",
     hint: "Pick a model, then tap the days. Tap a day again to clear it.",
@@ -73,7 +73,7 @@ function fmtMinutes(min) {
   return m ? `${h}h${pad(m)}` : `${h}h`;
 }
 
-class ShiftPlannerCard extends HTMLElement {
+class ShiftLedgerCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
@@ -129,7 +129,7 @@ class ShiftPlannerCard extends HTMLElement {
 
   async _init() {
     try {
-      const plannings = await this._hass.callWS({ type: "shift_planner/list" });
+      const plannings = await this._hass.callWS({ type: "shift_ledger/list" });
       const wanted = this._config.entry_id;
       this._entry =
         plannings.find((p) => p.entry_id === wanted || p.title === wanted) ||
@@ -150,7 +150,7 @@ class ShiftPlannerCard extends HTMLElement {
   async _loadMonth() {
     if (!this._entry) return;
     const res = await this._hass.callWS({
-      type: "shift_planner/month",
+      type: "shift_ledger/month",
       entry_id: this._entry.entry_id,
       year: this._year,
       month: this._month,
@@ -197,7 +197,7 @@ class ShiftPlannerCard extends HTMLElement {
     this._render();
     try {
       await this._hass.callWS({
-        type: "shift_planner/set_days",
+        type: "shift_ledger/set_days",
         entry_id: this._entry.entry_id,
         dates: [date],
         model_id: target,
@@ -243,7 +243,7 @@ class ShiftPlannerCard extends HTMLElement {
     this._render();
     try {
       const res = await this._hass.callWS({
-        type: "shift_planner/apply_cycle",
+        type: "shift_ledger/apply_cycle",
         entry_id: this._entry.entry_id,
         pattern: this._pattern,
         start: this._cycleStart,
@@ -304,7 +304,7 @@ class ShiftPlannerCard extends HTMLElement {
     const period = `${this._year}-${pad(this._month)}`;
     try {
       const resp = await this._hass.fetchWithAuth(
-        `/api/shift_planner/export/${this._entry.entry_id}/${period}.pdf`
+        `/api/shift_ledger/export/${this._entry.entry_id}/${period}.pdf`
       );
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const url = URL.createObjectURL(await resp.blob());
@@ -520,14 +520,14 @@ class ShiftPlannerCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("shift-planner-card")) {
-  customElements.define("shift-planner-card", ShiftPlannerCard);
+if (!customElements.get("shift-ledger-card")) {
+  customElements.define("shift-ledger-card", ShiftLedgerCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
-    type: "shift-planner-card",
-    name: "Shift Planner",
+    type: "shift-ledger-card",
+    name: "Shift Ledger",
     description: "Planning de travail : choisir un modèle, toucher les jours.",
     preview: false,
   });
-  console.info(`%c SHIFT-PLANNER-CARD %c ${CARD_VERSION} `, "background:#1e88e5;color:#fff", "");
+  console.info(`%c SHIFT-LEDGER-CARD %c ${CARD_VERSION} `, "background:#1e88e5;color:#fff", "");
 }

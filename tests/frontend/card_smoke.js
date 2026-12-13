@@ -20,14 +20,14 @@ const hass = {
   locale: { language: "fr" },
   callWS: async (msg) => {
     calls.push(msg);
-    if (msg.type === "shift_planner/list") return [{ entry_id: "e1", title: "Alex", models }];
-    if (msg.type === "shift_planner/month") return { days: { ...days }, holidays: { "2026-12-25": "Noël" }, models };
-    if (msg.type === "shift_planner/set_days") return null;
-    if (msg.type === "shift_planner/apply_cycle") return { days: 31 };
+    if (msg.type === "shift_ledger/list") return [{ entry_id: "e1", title: "Alex", models }];
+    if (msg.type === "shift_ledger/month") return { days: { ...days }, holidays: { "2026-12-25": "Noël" }, models };
+    if (msg.type === "shift_ledger/set_days") return null;
+    if (msg.type === "shift_ledger/apply_cycle") return { days: 31 };
   },
 };
 (async () => {
-  const card = w.document.createElement("shift-planner-card");
+  const card = w.document.createElement("shift-ledger-card");
   w.document.body.appendChild(card);
   card.setConfig({});
   card._year = 2026; card._month = 12;
@@ -42,12 +42,12 @@ const hass = {
   // tap 4 dec with selected 'jour'
   q('[data-date="2026-12-04"]').click();
   await new Promise((r) => setTimeout(r, 20));
-  console.log("set_days:", JSON.stringify(calls.find((c) => c.type === "shift_planner/set_days")));
+  console.log("set_days:", JSON.stringify(calls.find((c) => c.type === "shift_ledger/set_days")));
   console.log("4 dec badge:", q('[data-date="2026-12-04"] .badge').textContent, "| worked:", q(".foot b").textContent);
   // tap again clears
   q('[data-date="2026-12-04"]').click();
   await new Promise((r) => setTimeout(r, 20));
-  console.log("clear:", JSON.stringify(calls.filter((c) => c.type === "shift_planner/set_days")[1].model_id));
+  console.log("clear:", JSON.stringify(calls.filter((c) => c.type === "shift_ledger/set_days")[1].model_id));
   // cycle mode
   q('[data-mode="cycle"]').click();
   q('[data-tool="jour"]').click(); q('[data-tool="jour"]').click(); q('[data-tool="__empty__"]').click(); q('[data-tool="rtt"]').click();
@@ -58,10 +58,10 @@ const hass = {
   console.log("confirm btn:", q('[data-act="apply"]').textContent);
   q('[data-act="apply"]').click();
   await new Promise((r) => setTimeout(r, 30));
-  console.log("anchor (1/12 = mardi → lundi 30/11):", calls.find((c) => c.type === "shift_planner/apply_cycle").anchor);
-  console.log("cycle call:", JSON.stringify(calls.find((c) => c.type === "shift_planner/apply_cycle")));
+  console.log("anchor (1/12 = mardi → lundi 30/11):", calls.find((c) => c.type === "shift_ledger/apply_cycle").anchor);
+  console.log("cycle call:", JSON.stringify(calls.find((c) => c.type === "shift_ledger/apply_cycle")));
   console.log("msg:", q(".ok")?.textContent);
-  console.log("tap in cycle mode ignored:", (q('[data-date="2026-12-10"]').click(), calls.filter((c) => c.type === "shift_planner/set_days").length === 2));
+  console.log("tap in cycle mode ignored:", (q('[data-date="2026-12-10"]').click(), calls.filter((c) => c.type === "shift_ledger/set_days").length === 2));
   q('[data-act="pdf"]').click();
   await new Promise((r) => setTimeout(r, 20));
   console.log("pdf fetch:", fetched);

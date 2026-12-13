@@ -16,7 +16,7 @@ jobs:
         run: |
           test "v$(cat VERSION)" = "${{ github.event.release.tag_name }}"
       - name: Build zip
-        run: cd custom_components/shift_planner && zip -r ../../shift_planner.zip . -x "__pycache__/*"
+        run: cd custom_components/shift_ledger && zip -r ../../shift_ledger.zip . -x "__pycache__/*"
       - uses: softprops/action-gh-release@v2
         with:
-          files: shift_planner.zip
+          files: shift_ledger.zip

@@ -5,16 +5,19 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 
-from check_manifest import check
-from custom_components.shift_planner import admin_phone
+from custom_components.shift_ledger import admin_phone
 
 ROOT = Path(__file__).parent.parent
-COMPONENT = ROOT / "custom_components" / "shift_planner"
+sys.path.insert(0, str(ROOT / "tools"))
+from check_manifest import check  # noqa: E402
+
+COMPONENT = ROOT / "custom_components" / "shift_ledger"
 ADMIN_PHONE_VERSION = "1.3.0"
 ADMIN_PHONE_SHA256 = "38f74609b319ceb0c56395ff13454d8bbdc72246b1dc02bcf6ad4babf768ddf8"
 
@@ -29,10 +32,10 @@ def test_manifest_follows_the_sdr_template() -> None:
     manifest = json.loads((COMPONENT / "manifest.json").read_text(encoding="utf-8"))
     assert check(manifest, (ROOT / "VERSION").read_text(encoding="utf-8")) == []
     assert (
-        manifest["documentation"] == "https://github.com/systemedomotiqueresilient/ha-shift-planner"
+        manifest["documentation"] == "https://github.com/systemedomotiqueresilient/ha-shift-ledger"
     )
     hacs = json.loads((ROOT / "hacs.json").read_text(encoding="utf-8"))
-    assert hacs["zip_release"] is True and hacs["filename"] == "shift_planner.zip"
+    assert hacs["zip_release"] is True and hacs["filename"] == "shift_ledger.zip"
 
 
 async def test_admin_phone_sensor(hass: HomeAssistant, planner) -> None:
@@ -43,7 +46,7 @@ async def test_admin_phone_sensor(hass: HomeAssistant, planner) -> None:
     await hass.config_entries.async_reload(planner.entry_id)
     await hass.async_block_till_done()
     entity_id = er.async_get(hass).async_get_entity_id(
-        "sensor", "shift_planner", f"{planner.entry_id}_admin_notify_target"
+        "sensor", "shift_ledger", f"{planner.entry_id}_admin_notify_target"
     )
     state = hass.states.get(entity_id)
     assert state.state == "notify.mobile_app_pixel"
@@ -55,7 +58,7 @@ async def test_admin_phone_sensor(hass: HomeAssistant, planner) -> None:
 
 
 async def test_admin_target_in_flows(hass: HomeAssistant, local_calendar) -> None:
-    result = await hass.config_entries.flow.async_init("shift_planner", context={"source": "user"})
+    result = await hass.config_entries.flow.async_init("shift_ledger", context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {"name": "Alex", "calendar_entity": local_calendar, "admin_notify_target": "pixel"},
@@ -68,7 +71,7 @@ async def test_admin_target_in_flows(hass: HomeAssistant, local_calendar) -> Non
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["admin_notify_target"] == "notify.pixel"
     await hass.async_block_till_done()
-    entry = hass.config_entries.async_entries("shift_planner")[0]
+    entry = hass.config_entries.async_entries("shift_ledger")[0]
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(

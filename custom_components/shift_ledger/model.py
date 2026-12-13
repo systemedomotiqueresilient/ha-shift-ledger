@@ -293,7 +293,7 @@ def build_events(entry_id: str, model: ShiftModel, day: date, tz: tzinfo) -> lis
 
 def make_tag(entry_id: str, model_id: str, day: date) -> str:
     """Return the tag identifying an event created by the integration."""
-    return f"[shift_planner:{entry_id}:{model_id}:{day.isoformat()}]"
+    return f"[shift_ledger:{entry_id}:{model_id}:{day.isoformat()}]"
 
 
 class _Utc(tzinfo):

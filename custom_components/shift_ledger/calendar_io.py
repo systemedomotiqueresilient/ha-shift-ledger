@@ -41,7 +41,7 @@ def get_calendar(hass: HomeAssistant, entity_id: str) -> CalendarEntity:
     entity = component.get_entity(entity_id) if component else None
     if entity is None:
         raise HomeAssistantError(
-            translation_domain="shift_planner",
+            translation_domain="shift_ledger",
             translation_key="calendar_not_found",
             translation_placeholders={"entity_id": entity_id},
         )
@@ -63,14 +63,23 @@ def _local_midnight(day: date) -> datetime:
     return datetime.combine(day, time.min, tzinfo=dt_util.get_default_time_zone())
 
 
+def _ids(entry_id: str | Iterable[str]) -> set[str]:
+    return {entry_id} if isinstance(entry_id, str) else set(entry_id)
+
+
 async def async_read_tagged(
     hass: HomeAssistant,
     calendar_id: str,
-    entry_id: str,
+    entry_id: str | Iterable[str],
     first_day: date,
     last_day: date,
 ) -> list[TaggedEvent]:
-    """Return the events of this planning attached to days in the range."""
+    """Return the events of this planning attached to days in the range.
+
+    entry_id may be several ids: the planning's own, plus the Shift Planner
+    entry it was imported from (legacy tags).
+    """
+    ids = _ids(entry_id)
     entity = get_calendar(hass, calendar_id)
     # Night shifts attached to a day can end the next day, and timezone
     # conversions can shift all-day events: read a slightly wider window.
@@ -80,7 +89,7 @@ async def async_read_tagged(
     found: list[TaggedEvent] = []
     for event in events:
         match = TAG_RE.search(event.description or "")
-        if not match or match["entry"] != entry_id:
+        if not match or match["entry"] not in ids:
             continue
         day = date.fromisoformat(match["day"])
         if first_day <= day <= last_day:
@@ -114,7 +123,7 @@ async def async_read_holidays(
 
 
 async def async_clear_days(
-    hass: HomeAssistant, calendar_id: str, entry_id: str, days: Iterable[date]
+    hass: HomeAssistant, calendar_id: str, entry_id: str | Iterable[str], days: Iterable[date]
 ) -> int:
     """Delete the events of this planning on the given days."""
     days = sorted(set(days))
@@ -140,13 +149,18 @@ async def async_apply(
     calendar_id: str,
     entry_id: str,
     assignments: Iterable[tuple[date, ShiftModel | None]],
+    legacy_ids: Iterable[str] = (),
 ) -> None:
-    """Assign a model (or nothing) to each day, replacing what was there."""
+    """Assign a model (or nothing) to each day, replacing what was there.
+
+    New events always carry the planning's own tag; events with a legacy tag
+    on those days are removed like the others.
+    """
     assignments = list(assignments)
     if not assignments:
         return
     entity = get_calendar(hass, calendar_id)
-    await async_clear_days(hass, calendar_id, entry_id, [d for d, _ in assignments])
+    await async_clear_days(hass, calendar_id, {entry_id, *legacy_ids}, [d for d, _ in assignments])
     tz = dt_util.get_default_time_zone()
     for day, model in assignments:
         if model is None:

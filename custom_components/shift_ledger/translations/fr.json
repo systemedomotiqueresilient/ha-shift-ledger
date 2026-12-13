@@ -1,8 +1,8 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Shift Planner",
+      "new": {
+        "title": "Shift Ledger",
         "description": "Un planning par personne. Les événements sont écrits dans le calendrier choisi, qui reste la seule source de vérité.",
         "data": {
           "name": "Nom du planning (ex. Alex)",
@@ -15,6 +15,21 @@
           "person_entity": "Sert à relier le planning à une personne pour les automatisations de présence.",
           "holiday_calendar": "Par exemple celui de l'intégration « Jours fériés ». Les fériés sans poste sont comptés comme « férié » ; posez un modèle de travail dessus pour les déclarer travaillés.",
           "admin_notify_target": "Service ou entité notify qui reçoit les alertes (échec d'écriture, relevé non exporté). Prérempli avec celui des autres intégrations SDR. Vide : aucune alerte."
+        }
+      },
+      "user": {
+        "title": "Shift Ledger",
+        "description": "Un planning Shift Planner a été trouvé. Shift Ledger est son successeur : vous pouvez le reprendre tel quel (calendrier, modèles, réglages, jours déjà remplis) ou créer un nouveau planning.",
+        "menu_options": {
+          "import_planner": "Reprendre un planning Shift Planner",
+          "new": "Créer un nouveau planning"
+        }
+      },
+      "import_planner": {
+        "title": "Reprendre un planning Shift Planner",
+        "description": "Le calendrier, les modèles et les réglages sont recopiés ; les jours déjà remplis restent dans le calendrier et font partie du planning. Shift Planner n'est pas modifié : supprimez-le ensuite, puis remplacez ses entités et sa carte dans vos tableaux de bord et automatisations.",
+        "data": {
+          "legacy_entry_id": "Planning Shift Planner"
         }
       }
     },
@@ -29,6 +44,10 @@
       "pause_outside_shift": "La pause doit être comprise entre le début et la fin du poste.",
       "invalid_day_type": "Type de journée inconnu.",
       "invalid_target": "Choisissez un service ou une entité notify (notify.xxx)."
+    },
+    "abort": {
+      "nothing_to_import": "Aucun planning Shift Planner à reprendre.",
+      "already_configured": "Ce calendrier est déjà utilisé par un planning Shift Ledger."
     }
   },
   "options": {
@@ -312,7 +331,7 @@
     },
     "export_month": {
       "name": "Exporter le relevé du mois",
-      "description": "Crée le relevé d'heures (PDF, et CSV en option) d'un mois. Par défaut : le mois précédent, dans /media/shift_planner.",
+      "description": "Crée le relevé d'heures (PDF, et CSV en option) d'un mois. Par défaut : le mois précédent, dans /media/shift_ledger.",
       "fields": {
         "config_entry_id": {
           "name": "Planning",
@@ -328,7 +347,7 @@
         },
         "folder": {
           "name": "Dossier",
-          "description": "Dossier autorisé (ex. /media/shift_planner, un partage réseau monté dans /share ou /media)."
+          "description": "Dossier autorisé (ex. /media/shift_ledger, un partage réseau monté dans /share ou /media)."
         },
         "formats": {
           "name": "Formats",

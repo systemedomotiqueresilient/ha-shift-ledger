@@ -1,8 +1,8 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Shift Planner",
+      "new": {
+        "title": "Shift Ledger",
         "description": "One planning per person. Events are written into the chosen calendar, which stays the single source of truth.",
         "data": {
           "name": "Planning name (e.g. Alex)",
@@ -15,6 +15,21 @@
           "person_entity": "Links the planning to a person for presence automations.",
           "holiday_calendar": "For instance the one from the \"Holiday\" integration. Holidays without a shift count as \"holiday\"; put a work model on one to mark it worked.",
           "admin_notify_target": "Notify service or entity receiving alerts (write failure, statement not exported). Prefilled from the other SDR integrations. Empty: no alert."
+        }
+      },
+      "user": {
+        "title": "Shift Ledger",
+        "description": "A Shift Planner planning was found. Shift Ledger is its successor: you can take it over as is (calendar, models, settings, days already filled) or create a new planning.",
+        "menu_options": {
+          "import_planner": "Take over a Shift Planner planning",
+          "new": "Create a new planning"
+        }
+      },
+      "import_planner": {
+        "title": "Take over a Shift Planner planning",
+        "description": "The calendar, models and settings are copied; days already filled stay in the calendar and belong to the planning. Shift Planner is not modified: remove it afterwards, then replace its entities and card in your dashboards and automations.",
+        "data": {
+          "legacy_entry_id": "Shift Planner planning"
         }
       }
     },
@@ -29,6 +44,10 @@
       "pause_outside_shift": "The break must be between the start and the end of the shift.",
       "invalid_day_type": "Unknown day type.",
       "invalid_target": "Choose a notify service or entity (notify.xxx)."
+    },
+    "abort": {
+      "nothing_to_import": "No Shift Planner planning to take over.",
+      "already_configured": "This calendar is already used by a Shift Ledger planning."
     }
   },
   "options": {
@@ -312,7 +331,7 @@
     },
     "export_month": {
       "name": "Export the monthly statement",
-      "description": "Creates the hours statement (PDF, optional CSV) of a month. Default: previous month, in /media/shift_planner.",
+      "description": "Creates the hours statement (PDF, optional CSV) of a month. Default: previous month, in /media/shift_ledger.",
       "fields": {
         "config_entry_id": {
           "name": "Planning",
@@ -328,7 +347,7 @@
         },
         "folder": {
           "name": "Folder",
-          "description": "Allowed folder (e.g. /media/shift_planner, a network share mounted in /share or /media)."
+          "description": "Allowed folder (e.g. /media/shift_ledger, a network share mounted in /share or /media)."
         },
         "formats": {
           "name": "Formats",

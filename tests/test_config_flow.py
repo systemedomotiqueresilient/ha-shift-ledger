@@ -6,8 +6,8 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.shift_planner.config_flow import hex_to_rgb, rgb_to_hex
-from custom_components.shift_planner.const import CONF_MODELS, DOMAIN
+from custom_components.shift_ledger.config_flow import hex_to_rgb, rgb_to_hex
+from custom_components.shift_ledger.const import CONF_MODELS, DOMAIN
 
 
 async def test_user_flow(hass: HomeAssistant, local_calendar) -> None:

@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .calendar_io import TaggedEvent, async_read_tagged
 from .const import DAY_HOLIDAY, DAY_NONE, DAY_WORK, KIND_WORK, PAUSE_DURATION
-from .coordinator import ShiftPlannerCoordinator
+from .coordinator import ShiftLedgerCoordinator
 from .model import ShiftModel
 
 NIGHT_START = time(21, 0)
@@ -217,7 +217,7 @@ def build_report(
 
 
 async def async_build_report(
-    coordinator: ShiftPlannerCoordinator, year: int, month: int
+    coordinator: ShiftLedgerCoordinator, year: int, month: int
 ) -> MonthReport:
     """Read the calendar and build the report of a month."""
     first = date(year, month, 1)
@@ -227,7 +227,7 @@ async def async_build_report(
     tagged = await async_read_tagged(
         coordinator.hass,
         coordinator.calendar_id,
-        coordinator.config_entry.entry_id,
+        coordinator.tag_ids,
         start,
         end,
     )

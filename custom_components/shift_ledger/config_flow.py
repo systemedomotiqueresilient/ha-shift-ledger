@@ -1,4 +1,4 @@
-"""Config and options flows for Shift Planner."""
+"""Config and options flows for Shift Ledger."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from .const import (
     CONF_HOLIDAY_CALENDAR,
     CONF_LEAVE_DAYS,
     CONF_LEAVE_MODELS,
+    CONF_LEGACY_ENTRY,
     CONF_MODELS,
     CONF_NOTIFY_TARGET,
     CONF_PERSON,
@@ -42,6 +43,7 @@ from .const import (
     KIND_DAY,
     KIND_WORK,
     KINDS,
+    LEGACY_DOMAIN,
     M_ABBR,
     M_COLOR,
     M_DAY_TYPE,
@@ -128,12 +130,79 @@ def _settings_schema(hass, defaults: dict[str, Any], with_name: bool) -> vol.Sch
     return vol.Schema(fields)
 
 
-class ShiftPlannerConfigFlow(ConfigFlow, domain=DOMAIN):
+class ShiftLedgerConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create a planning (one per person)."""
 
     VERSION = 1
 
+    def _legacy_candidates(self) -> list[ConfigEntry]:
+        """Shift Planner plannings not imported yet (read only, never modified)."""
+        imported = {
+            e.data.get(CONF_LEGACY_ENTRY) for e in self.hass.config_entries.async_entries(DOMAIN)
+        }
+        return [
+            e
+            for e in self.hass.config_entries.async_entries(LEGACY_DOMAIN)
+            if e.entry_id not in imported
+        ]
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Offer to import a Shift Planner planning when there is one."""
+        if self._legacy_candidates():
+            return self.async_show_menu(step_id="user", menu_options=["import_planner", "new"])
+        return await self.async_step_new()
+
+    async def async_step_import_planner(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Copy a Shift Planner planning: same calendar, models and settings.
+
+        The events already written keep their Shift Planner tag and stay part
+        of the planning; the Shift Planner entry itself is left untouched.
+        """
+        candidates = {e.entry_id: e for e in self._legacy_candidates()}
+        if not candidates:
+            return self.async_abort(reason="nothing_to_import")
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            old = candidates[user_input[CONF_LEGACY_ENTRY]]
+            config = {**old.data, **old.options}
+            if not calendar_is_writable(self.hass, config.get(CONF_CALENDAR, "")):
+                errors["base"] = "calendar_not_writable"
+            else:
+                self._async_abort_entries_match({CONF_CALENDAR: config[CONF_CALENDAR]})
+                data = {
+                    CONF_CALENDAR: config[CONF_CALENDAR],
+                    CONF_PERSON: config.get(CONF_PERSON),
+                    CONF_HOLIDAY_CALENDAR: config.get(CONF_HOLIDAY_CALENDAR),
+                    CONF_ADMIN_NOTIFY_TARGET: old.data.get(CONF_ADMIN_NOTIFY_TARGET),
+                    CONF_LEGACY_ENTRY: old.entry_id,
+                }
+                options = {
+                    key: value
+                    for key, value in old.options.items()
+                    if key not in (CONF_CALENDAR, CONF_PERSON, CONF_HOLIDAY_CALENDAR)
+                }
+                options.setdefault(CONF_MODELS, default_models(self.hass.config.language))
+                return self.async_create_entry(title=old.title, data=data, options=options)
+        return self.async_show_form(
+            step_id="import_planner",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_LEGACY_ENTRY): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value=e.entry_id, label=e.title)
+                                for e in candidates.values()
+                            ]
+                        )
+                    )
+                }
+            ),
+            errors=errors,
+        )
+
+    async def async_step_new(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the planning name and the target calendar."""
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -143,6 +212,7 @@ class ShiftPlannerConfigFlow(ConfigFlow, domain=DOMAIN):
             if not calendar_is_writable(self.hass, user_input[CONF_CALENDAR]):
                 errors[CONF_CALENDAR] = "calendar_not_writable"
             if not errors:
+                self._async_abort_entries_match({CONF_CALENDAR: user_input[CONF_CALENDAR]})
                 name = user_input[CONF_NAME].strip() or "Planning"
                 return self.async_create_entry(
                     title=name,
@@ -155,19 +225,19 @@ class ShiftPlannerConfigFlow(ConfigFlow, domain=DOMAIN):
                     options={CONF_MODELS: default_models(self.hass.config.language)},
                 )
         return self.async_show_form(
-            step_id="user",
+            step_id="new",
             data_schema=_settings_schema(self.hass, user_input or {}, with_name=True),
             errors=errors,
         )
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> ShiftPlannerOptionsFlow:
+    def async_get_options_flow(config_entry: ConfigEntry) -> ShiftLedgerOptionsFlow:
         """Return the options flow."""
-        return ShiftPlannerOptionsFlow()
+        return ShiftLedgerOptionsFlow()
 
 
-class ShiftPlannerOptionsFlow(OptionsFlowWithReload):
+class ShiftLedgerOptionsFlow(OptionsFlowWithReload):
     """Manage shift models and settings."""
 
     def __init__(self) -> None:

@@ -14,7 +14,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.util import dt as dt_util, slugify
 
 from .const import DAY_WORK, DOMAIN, VERSION
-from .coordinator import ShiftPlannerCoordinator
+from .coordinator import ShiftLedgerCoordinator
 from .model import format_minutes
 from .pdf import A4, SimplePdf
 from .report import MonthReport, async_build_report
@@ -109,7 +109,7 @@ def render_pdf(report: MonthReport, language: str) -> bytes:
     pdf.text(
         right,
         y,
-        f"{lab['generated']} {dt_util.now().strftime('%d/%m/%Y %H:%M')} · Shift Planner {VERSION}",
+        f"{lab['generated']} {dt_util.now().strftime('%d/%m/%Y %H:%M')} · Shift Ledger {VERSION}",
         size=7,
         align="right",
         gray=0.4,
@@ -296,9 +296,9 @@ def render_csv(report: MonthReport, language: str) -> bytes:
 
 
 def default_folder(hass: HomeAssistant) -> str:
-    """Default export folder: <first media dir>/shift_planner (e.g. /media/shift_planner)."""
+    """Default export folder: <first media dir>/shift_ledger (e.g. /media/shift_ledger)."""
     media = next(iter(hass.config.media_dirs.values()), None) or hass.config.path("media")
-    return str(Path(media) / "shift_planner")
+    return str(Path(media) / "shift_ledger")
 
 
 def file_stem(report: MonthReport) -> str:
@@ -308,7 +308,7 @@ def file_stem(report: MonthReport) -> str:
 
 async def async_export_files(
     hass: HomeAssistant,
-    coordinator: ShiftPlannerCoordinator,
+    coordinator: ShiftLedgerCoordinator,
     year: int,
     month: int,
     folder: str | None,
@@ -356,11 +356,11 @@ async def async_export_files(
     }
 
 
-class ShiftPlannerExportView(HomeAssistantView):
-    """Download the report of a month: /api/shift_planner/export/<entry>/<yyyy>-<mm>.<ext>."""
+class ShiftLedgerExportView(HomeAssistantView):
+    """Download the report of a month: /api/shift_ledger/export/<entry>/<yyyy>-<mm>.<ext>."""
 
-    url = "/api/shift_planner/export/{entry_id}/{period}"
-    name = "api:shift_planner:export"
+    url = "/api/shift_ledger/export/{entry_id}/{period}"
+    name = "api:shift_ledger:export"
     requires_auth = True
 
     async def get(self, request: web.Request, entry_id: str, period: str) -> web.Response:

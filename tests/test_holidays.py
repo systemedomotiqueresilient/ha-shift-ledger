@@ -10,8 +10,8 @@ from homeassistant.components.calendar import CalendarEvent
 from homeassistant.core import HomeAssistant
 import pytest
 
-from custom_components.shift_planner.calendar_io import async_read_holidays
-from custom_components.shift_planner.const import DOMAIN
+from custom_components.shift_ledger.calendar_io import async_read_holidays
+from custom_components.shift_ledger.const import DOMAIN
 
 XMAS = "2026-12-25 09:00:00+01:00"
 
@@ -66,7 +66,7 @@ async def test_read_holidays_core_format(hass: HomeAssistant) -> None:
         return events
 
     fake = SimpleNamespace(async_get_events=get_events)
-    with patch("custom_components.shift_planner.calendar_io.get_calendar", return_value=fake):
+    with patch("custom_components.shift_ledger.calendar_io.get_calendar", return_value=fake):
         found = await async_read_holidays(hass, "calendar.x", date(2026, 5, 1), date(2026, 5, 31))
     assert found == {
         date(2026, 5, 1): "Fête du Travail",

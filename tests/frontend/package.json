@@ -1,6 +1,6 @@
 {
-  "name": "shift-planner-card-tests",
+  "name": "shift-ledger-card-tests",
   "private": true,
-  "scripts": { "test": "node card_smoke.js ../../custom_components/shift_planner/frontend/shift-planner-card.js" },
+  "scripts": { "test": "node card_smoke.js ../../custom_components/shift_ledger/frontend/shift-ledger-card.js" },
   "devDependencies": { "jsdom": "^24.0.0" }
 }

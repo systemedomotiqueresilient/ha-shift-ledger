@@ -77,7 +77,7 @@ async def ws_month(
         first = date(msg["year"], msg["month"], 1)
         last = date(msg["year"], msg["month"], pycal.monthrange(msg["year"], msg["month"])[1])
         tagged = await async_read_tagged(
-            hass, coordinator.calendar_id, msg["entry_id"], first, last
+            hass, coordinator.calendar_id, coordinator.tag_ids, first, last
         )
         holidays = await coordinator.async_holidays(first, last)
     except HomeAssistantError as err:

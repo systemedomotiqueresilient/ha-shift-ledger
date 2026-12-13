@@ -9,9 +9,9 @@ from homeassistant.exceptions import HomeAssistantError
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.shift_planner.const import DOMAIN, EVENT_ALERT, EVENT_REMINDER
-from custom_components.shift_planner.model import ShiftModel
-from custom_components.shift_planner.reminders import (
+from custom_components.shift_ledger.const import DOMAIN, EVENT_ALERT, EVENT_REMINDER
+from custom_components.shift_ledger.model import ShiftModel
+from custom_components.shift_ledger.reminders import (
     format_day,
     leave_ids,
     leave_reminder,
@@ -189,7 +189,7 @@ def patch_create(side_effect):
 
 
 async def test_send_to_entity_and_missing(hass: HomeAssistant, planner) -> None:
-    from custom_components.shift_planner.notifications import async_send
+    from custom_components.shift_ledger.notifications import async_send
 
     assert await async_send(hass, None, "t", "m") is False
     assert await async_send(hass, "notify.nothing", "t", "m") is False

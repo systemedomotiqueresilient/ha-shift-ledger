@@ -117,7 +117,7 @@ class SimplePdf:
             b" ".join(b"%d 0 R" % k for k in kids),
             len(kids),
         )
-        info = add(b"<< /Title (%s) /Producer (Shift Planner) >>" % _esc(self.title))
+        info = add(b"<< /Title (%s) /Producer (Shift Ledger) >>" % _esc(self.title))
 
         out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
         offsets = []

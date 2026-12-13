@@ -1,4 +1,4 @@
-"""Base entity for Shift Planner."""
+"""Base entity for Shift Ledger."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, VERSION
-from .coordinator import ShiftPlannerCoordinator
+from .coordinator import ShiftLedgerCoordinator
 
 
-class ShiftPlannerEntity(CoordinatorEntity[ShiftPlannerCoordinator]):
+class ShiftLedgerEntity(CoordinatorEntity[ShiftLedgerCoordinator]):
     """Common base: one device per planning."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: ShiftPlannerCoordinator, key: str) -> None:
+    def __init__(self, coordinator: ShiftLedgerCoordinator, key: str) -> None:
         """Initialize."""
         super().__init__(coordinator)
         entry = coordinator.config_entry
@@ -24,7 +24,7 @@ class ShiftPlannerEntity(CoordinatorEntity[ShiftPlannerCoordinator]):
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             manufacturer="Système Domotique Résilient",
-            model="Shift Planner",
+            model="Shift Ledger",
             sw_version=VERSION,
             entry_type=DeviceEntryType.SERVICE,
         )

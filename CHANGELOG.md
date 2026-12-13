@@ -1,5 +1,30 @@
 # Changelog
 
+Shift Ledger s'appelait **Shift Planner** (domaine `shift_planner`, dépôt
+`systemedomotiqueresilient/ha-shift-planner`) jusqu'à la 0.7.1 : les entrées ci-dessous jusqu'à la
+0.7.1 utilisent l'ancien nom.
+
+## 0.8.0 — 2026-12-13
+
+### Modifié / Changed
+- **Nouveau nom : Shift Ledger** (domaine `shift_ledger`, dépôt `ha-shift-ledger`). Le domaine
+  `shift_planner` était déjà utilisé par deux intégrations plus anciennes, ce qui empêchait l'entrée
+  au catalogue officiel. Carte `custom:shift-ledger-card`, actions `shift_ledger.*`, événements
+  `shift_ledger_reminder` / `shift_ledger_alert`, tag `[shift_ledger:…]`.
+- Version minimale de Home Assistant : **2026.3.0** (plancher commun SDR).
+- Un même calendrier ne peut servir qu'à un seul planning.
+
+### Ajouté / Added
+- **Reprise d'un planning Shift Planner** à l'ajout de l'intégration : calendrier, modèles, rappels
+  et réglages recopiés ; les jours déjà écrits par Shift Planner (tag `[shift_planner:<id>:…]`)
+  restent lus, remplacés et effacés comme les nouveaux. Shift Planner n'est jamais modifié.
+- Barème de qualité de HA, niveau argent (`quality_scale.yaml`, vérifié par `tools/iqs_check.py`
+  1.1.0 de ha-sdr), couverture de test ≥ 95 % (`.coveragerc`), `PARALLEL_UPDATES` dans chaque
+  plateforme, section « Removal » du README.
+
+### Supprimé / Removed
+- `strings.json` (les textes sont dans `translations/en.json` et `fr.json`, consigne du Marketplace).
+
 ## 0.7.1 — 2026-11-29
 
 ### Modifié / Changed

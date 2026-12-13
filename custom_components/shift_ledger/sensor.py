@@ -14,8 +14,11 @@ from homeassistant.util import dt as dt_util
 
 from .admin_phone import ADMIN_TARGET_SUFFIX, CONF_ADMIN_NOTIFY_TARGET, admin_sensor_attributes
 from .const import DAY_HOLIDAY, DAY_NONE, DAY_TYPES
-from .entity import ShiftPlannerEntity
+from .entity import ShiftLedgerEntity
 from .model import format_minutes
+
+# Read-only entities fed by the coordinator: no limit needed.
+PARALLEL_UPDATES = 0
 
 NO_SHIFT = "-"
 
@@ -39,7 +42,7 @@ async def async_setup_entry(
     )
 
 
-class DayShiftSensor(ShiftPlannerEntity, SensorEntity):
+class DayShiftSensor(ShiftLedgerEntity, SensorEntity):
     """Name of the model assigned to a day ('-' when nothing)."""
 
     _attr_icon = "mdi:calendar-account"
@@ -125,7 +128,7 @@ class DayTypeSensor(DayShiftSensor):
         }
 
 
-class NextStartSensor(ShiftPlannerEntity, SensorEntity):
+class NextStartSensor(ShiftLedgerEntity, SensorEntity):
     """Start of the next work segment (useful for wake-up automations)."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
@@ -148,7 +151,7 @@ class NextStartSensor(ShiftPlannerEntity, SensorEntity):
         return {"model": self._model_name(nxt.model_id) if nxt else None}
 
 
-class AdminPhoneSensor(ShiftPlannerEntity, SensorEntity):
+class AdminPhoneSensor(ShiftLedgerEntity, SensorEntity):
     """Admin phone (convention admin_phone of the SDR integrations)."""
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC

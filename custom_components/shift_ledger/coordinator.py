@@ -18,6 +18,7 @@ from .calendar_io import async_read_holidays, async_read_tagged
 from .const import (
     CONF_CALENDAR,
     CONF_HOLIDAY_CALENDAR,
+    CONF_LEGACY_ENTRY,
     CONF_MODELS,
     CONF_PERSON,
     DOMAIN,
@@ -71,7 +72,7 @@ def entry_models(entry: ConfigEntry) -> dict[str, ShiftModel]:
     return {m["id"]: ShiftModel.from_dict(m) for m in models}
 
 
-class ShiftPlannerCoordinator(DataUpdateCoordinator[PlannerState]):
+class ShiftLedgerCoordinator(DataUpdateCoordinator[PlannerState]):
     """Keep the coming days of the planning in memory."""
 
     config_entry: ConfigEntry
@@ -90,6 +91,9 @@ class ShiftPlannerCoordinator(DataUpdateCoordinator[PlannerState]):
         self.person_id: str | None = config.get(CONF_PERSON)
         self.holiday_calendar_id: str | None = config.get(CONF_HOLIDAY_CALENDAR)
         self.models = entry_models(entry)
+        legacy = config.get(CONF_LEGACY_ENTRY)
+        self.legacy_ids: tuple[str, ...] = (legacy,) if legacy else ()
+        self.tag_ids: set[str] = {entry.entry_id, *self.legacy_ids}
         self.write_lock = asyncio.Lock()
         self.notifications = None  # NotificationManager, set in async_setup_entry
 
@@ -113,7 +117,7 @@ class ShiftPlannerCoordinator(DataUpdateCoordinator[PlannerState]):
             tagged = await async_read_tagged(
                 self.hass,
                 self.calendar_id,
-                self.config_entry.entry_id,
+                self.tag_ids,
                 today - timedelta(days=1),
                 today + timedelta(days=LOOKAHEAD_DAYS),
             )

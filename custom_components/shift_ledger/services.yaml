@@ -4,7 +4,7 @@ apply_model:
       required: true
       selector:
         config_entry:
-          integration: shift_planner
+          integration: shift_ledger
     model:
       required: true
       example: "Journée"
@@ -26,7 +26,7 @@ clear_days:
       required: true
       selector:
         config_entry:
-          integration: shift_planner
+          integration: shift_ledger
     dates:
       selector:
         object:
@@ -42,7 +42,7 @@ apply_cycle:
       required: true
       selector:
         config_entry:
-          integration: shift_planner
+          integration: shift_ledger
     pattern:
       required: true
       example: ["Matin", "Matin", "Soir", "Soir", "-", "-"]
@@ -69,7 +69,7 @@ export_month:
       required: true
       selector:
         config_entry:
-          integration: shift_planner
+          integration: shift_ledger
     year:
       example: 2026
       selector:
@@ -85,7 +85,7 @@ export_month:
           max: 12
           mode: box
     folder:
-      example: /media/shift_planner
+      example: /media/shift_ledger
       selector:
         text:
     formats:
@@ -102,4 +102,4 @@ send_reminders:
       required: true
       selector:
         config_entry:
-          integration: shift_planner
+          integration: shift_ledger

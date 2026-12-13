@@ -26,7 +26,7 @@ from .const import (
     SERVICE_APPLY_MODEL,
     SERVICE_CLEAR_DAYS,
 )
-from .coordinator import ShiftPlannerCoordinator
+from .coordinator import ShiftLedgerCoordinator
 from .model import ShiftModel
 
 MAX_DAYS = 400
@@ -69,7 +69,7 @@ APPLY_CYCLE_SCHEMA = vol.Schema(
 )
 
 
-def get_coordinator(hass: HomeAssistant, entry_id: str) -> ShiftPlannerCoordinator:
+def get_coordinator(hass: HomeAssistant, entry_id: str) -> ShiftLedgerCoordinator:
     """Return the coordinator of a loaded planning."""
     entry: ConfigEntry | None = hass.config_entries.async_get_entry(entry_id)
     if entry is None or entry.domain != DOMAIN or entry.state is not ConfigEntryState.LOADED:
@@ -81,7 +81,7 @@ def get_coordinator(hass: HomeAssistant, entry_id: str) -> ShiftPlannerCoordinat
     return entry.runtime_data
 
 
-def resolve_model(coordinator: ShiftPlannerCoordinator, ref: str) -> ShiftModel:
+def resolve_model(coordinator: ShiftLedgerCoordinator, ref: str) -> ShiftModel:
     """Find a model by id, name or abbreviation (case insensitive)."""
     if ref in coordinator.models:
         return coordinator.models[ref]
@@ -146,7 +146,7 @@ def cycle_assignments(
 
 
 async def async_write(
-    coordinator: ShiftPlannerCoordinator,
+    coordinator: ShiftLedgerCoordinator,
     assignments: Iterable[tuple[date, ShiftModel | None]],
 ) -> None:
     """Write assignments under the planning lock, then refresh."""
@@ -157,6 +157,7 @@ async def async_write(
                 coordinator.calendar_id,
                 coordinator.config_entry.entry_id,
                 assignments,
+                coordinator.legacy_ids,
             )
     except HomeAssistantError as err:
         if coordinator.notifications is not None:

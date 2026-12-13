@@ -1,4 +1,4 @@
-"""Fixtures for Shift Planner tests."""
+"""Fixtures for Shift Ledger tests."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.shift_planner.const import CONF_CALENDAR, CONF_MODELS, CONF_PERSON, DOMAIN
+from custom_components.shift_ledger.const import CONF_CALENDAR, CONF_MODELS, CONF_PERSON, DOMAIN
 
 CAL = "calendar.planning_test"
 

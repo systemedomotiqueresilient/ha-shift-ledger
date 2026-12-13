@@ -30,12 +30,12 @@ from .reminders import Reminder, leave_reminder, parse_offsets, tomorrow_reminde
 
 ALERT_TEXTS = {
     "fr": {
-        "write_failed": ("⚠️ Shift Planner : écriture impossible", "{title} : {error}"),
-        "export_failed": ("⚠️ Shift Planner : relevé non exporté", "{title} : {error}"),
+        "write_failed": ("⚠️ Shift Ledger : écriture impossible", "{title} : {error}"),
+        "export_failed": ("⚠️ Shift Ledger : relevé non exporté", "{title} : {error}"),
     },
     "en": {
-        "write_failed": ("⚠️ Shift Planner: write failed", "{title}: {error}"),
-        "export_failed": ("⚠️ Shift Planner: statement not exported", "{title}: {error}"),
+        "write_failed": ("⚠️ Shift Ledger: write failed", "{title}: {error}"),
+        "export_failed": ("⚠️ Shift Ledger: statement not exported", "{title}: {error}"),
     },
 }
 ALERT_COOLDOWN = timedelta(hours=1)

@@ -11,7 +11,7 @@ Pistes à venir, **sans objectif de version** : l'ordre indique la priorité du 
 - [ ] Import d'un export Roster-Calendar Pro ou d'un fichier ICS existant (reprise de l'historique).
 
 ## Plusieurs personnes : vue commune « Famille » / « Service »
-- [ ] À la création d'un planning, proposer « Créer un calendrier pour ce planning » : un vrai Calendrier local vide, créé par Shift Planner (ou garder un calendrier existant).
+- [ ] À la création d'un planning, proposer « Créer un calendrier pour ce planning » : un vrai Calendrier local vide, créé par Shift Ledger (ou garder un calendrier existant).
 - [ ] Nouveau type d'entrée « Vue commune » : choix des plannings réunis.
 - [ ] Calendrier commun en lecture seule, calculé à la volée depuis les calendriers de chaque personne (rien n'est recopié) : événements « <Personne> · <Poste> », personne et type de journée dans la description. Utilisable par le déclencheur calendrier, `calendar.get_events` et les blueprints.
 - [ ] Capteurs de synthèse : personnes au travail maintenant (nombre + liste), tous les occupants au travail, la même chose pour demain ; pour un service : qui est de poste, qui est en congé cette semaine.
@@ -82,7 +82,7 @@ Constat du 2026-12-06 (code de HA 2026.2.3) : Shift Ledger a besoin d'un calendr
 ## Diffusion
 - [ ] Publication GitHub puis demande d'ajout aux dépôts par défaut de HACS.
 - [ ] Fiche Substack SDR.
-- [ ] Informer le projet HACS **HomeShift** (Gamso/homeshift, modes de journée pilotés par calendrier) : Shift Planner peut lui servir de calendrier source.
+- [ ] Informer le projet HACS **HomeShift** (Gamso/homeshift, modes de journée pilotés par calendrier) : Shift Ledger peut lui servir de calendrier source.
 
 ## Fait
 - [x] Modèles avec pause en durée ou en plage fixe (0.1.0).

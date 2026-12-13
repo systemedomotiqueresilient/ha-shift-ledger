@@ -3,7 +3,7 @@
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
-from custom_components.shift_planner.model import (
+from custom_components.shift_ledger.model import (
     ShiftModel,
     build_events,
     default_models,
