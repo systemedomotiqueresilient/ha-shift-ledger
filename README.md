@@ -227,6 +227,13 @@ actions:
 
 ---
 
+### Suppression
+1. *Paramètres → Appareils et services → Shift Ledger* → ⋮ → *Supprimer* (pour chaque planning).
+   Les postes déjà écrits restent dans le calendrier : effacez-les avant avec l'action
+   `shift_ledger.clear_days` si vous ne voulez pas les garder.
+2. Retirez la carte de vos tableaux de bord.
+3. Désinstallez Shift Ledger dans le Marketplace ou HACS, puis redémarrez.
+
 ## English
 
 Fill your roster like in a shift-calendar app: create templates (Day, Early, Night, Off…),
@@ -261,13 +268,6 @@ automations, and remove Shift Planner.
 
 Then create a Local calendar, add *Shift Ledger* and pick the calendar. Manage templates with
 **Configure**.
-
-### Suppression
-1. *Paramètres → Appareils et services → Shift Ledger* → ⋮ → *Supprimer* (pour chaque planning).
-   Les postes déjà écrits restent dans le calendrier : effacez-les avant avec l'action
-   `shift_ledger.clear_days` si vous ne voulez pas les garder.
-2. Retirez la carte de vos tableaux de bord.
-3. Désinstallez Shift Ledger dans le Marketplace ou HACS, puis redémarrez.
 
 ## Removal
 1. *Settings → Devices & services → Shift Ledger* → ⋮ → *Delete* (for each planning). Shifts already

@@ -6,7 +6,7 @@ import re
 from typing import Final
 
 DOMAIN: Final = "shift_ledger"
-VERSION: Final = "0.8.0"
+VERSION: Final = "0.8.1"
 
 CONF_CALENDAR: Final = "calendar_entity"
 CONF_PERSON: Final = "person_entity"

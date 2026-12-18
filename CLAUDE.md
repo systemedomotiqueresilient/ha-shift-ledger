@@ -43,7 +43,31 @@ Intégration Home Assistant du projet Système Domotique Résilient (SDR).
 - README : Installation entre `<!-- ha-marketplace:exclude-start -->` et `<!-- ha-marketplace:exclude-end -->`,
   section « Removal ».
 - Aucune dépendance Python ajoutée (`ical` n'est utilisé que par les tests via Calendrier local).
-- Commits signés « systemedomotiqueresilient » avec l'adresse noreply GitHub.
+- CHANGELOG au format Keep a Changelog 1.1.0 (phrase d'en-tête commune, `## [x.y.z] - AAAA-MM-JJ`,
+  rubriques Ajouté, Modifié, Obsolète, Supprimé, Corrigé, Sécurité).
+
+## Identité Git (note 00 d'Evernote)
+- Auteur ET committer : `systemedomotiqueresilient <317274367+systemedomotiqueresilient@users.noreply.github.com>`
+  (`git config user.name/user.email` dans le dépôt). L'ancienne adresse sans id est interdite.
+  Claude comme co-auteur est accepté. Contrôle : `git log --all --format='%an <%ae> | %cn <%ce>' | sort -u`.
+- Les commits jusqu'à 3593511 portent l'ancienne adresse : réécriture prévue après la fin de la PR #16313.
+- Bundles : toujours `HEAD` + `main` ; vérifier avec `git bundle verify` et `git bundle list-heads`.
+
+## Leçons de la revue du catalogue (frenck, 2026-12-18)
+- Jamais de chemin ajouté à `allowlist_external_dirs`.
+- Jamais de données internes d'une autre intégration (son `hass.data`, ses signaux) : seulement ses
+  événements, actions et entités publics. Shift Ledger lit encore `hass.data[DATA_COMPONENT]` de
+  `calendar` : décision de Mathieu du 2026-12-18, passer à un calendrier propre à Shift Ledger (0.9.0).
+- Jamais de rechargement automatique de la page ; jamais d'`innerHTML` dans la carte (`textContent`).
+- Imports de `homeassistant.components.<x>` : seulement les noms de son `__all__` quand il existe.
+
+## Liste de fin de version (obligatoire)
+1. CHANGELOG et versions cohérents (VERSION, manifest, const, CARD_VERSION).
+2. Fiche Notion « Fiche intégration — Shift Ledger » à jour (version, statut, HA minimum, installation, date, journal).
+3. Fichier MD de la fiche remis à Mathieu pour le site (modèle : note 25/26 d'Evernote).
+4. Ligne de la page Notion « Suivi des intégrations SDR au Marketplace » à jour.
+5. Entrée dans la note 02 d'Evernote (version, commit, points 2 à 4).
+6. Bundle avec HEAD, identité Git conforme.
 
 ## Tests
 ```

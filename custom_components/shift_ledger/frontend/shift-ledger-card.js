@@ -2,7 +2,7 @@
  * Shift Ledger card — pick a shift model, tap the days.
  * Served by the shift_ledger integration, no build step, no dependency.
  */
-const CARD_VERSION = "0.8.0";
+const CARD_VERSION = "0.8.1";
 
 const I18N = {
   fr: {
@@ -61,7 +61,7 @@ const pad = (n) => String(n).padStart(2, "0");
 const iso = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 
 function textColor(hex) {
-  const v = (hex || "#3f51b5").replace("#", "");
+  const v = safeColor(hex).replace("#", "");
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(v.substr(i, 2), 16) / 255);
   const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return lum > 0.6 ? "#000" : "#fff";
@@ -71,6 +71,82 @@ function fmtMinutes(min) {
   const h = Math.floor(min / 60);
   const m = min % 60;
   return m ? `${h}h${pad(m)}` : `${h}h`;
+}
+
+const STYLE = `
+  ha-card { padding: 12px; }
+  .title { font-size: 1.2em; font-weight: 500; margin: 0 4px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { display: flex; align-items: center; gap: 6px; border: 2px solid transparent;
+    border-radius: 16px; padding: 3px 10px 3px 3px; background: var(--secondary-background-color);
+    color: var(--primary-text-color); font: inherit; cursor: pointer; }
+  .chip b { background: var(--c, #777); color: var(--t, #fff); border-radius: 12px;
+    min-width: 24px; padding: 2px 6px; text-align: center; font-size: .85em; }
+  .chip.eraser b { background: var(--disabled-text-color); color: #fff; }
+  .chip.sel { border-color: var(--primary-color); }
+  .nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; }
+  .month { font-weight: 500; text-transform: capitalize; }
+  .arrow { font-size: 1.6em; background: none; border: none; color: var(--primary-color);
+    cursor: pointer; padding: 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .wd { text-align: center; font-size: .75em; color: var(--secondary-text-color); padding-bottom: 2px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;
+    border: 1px solid var(--divider-color); border-radius: 6px; background: none;
+    color: var(--primary-text-color); font: inherit; cursor: pointer; min-height: 48px; }
+  .cell.empty { border: none; cursor: default; }
+  .cell.today { border: 2px solid var(--primary-color); }
+  .cell.pending { opacity: .45; }
+  .num { font-size: .8em; }
+  .badge { border-radius: 4px; font-size: .75em; font-weight: 600; min-width: 26px;
+    padding: 1px 3px; text-align: center; }
+  .badge.holiday { border: 1px dashed var(--error-color); color: var(--error-color); }
+  .cell.is-holiday .num { color: var(--error-color); font-weight: 600; }
+  .badge.none { border: 1px dashed var(--divider-color); height: 1.2em; }
+  .foot { margin-top: 10px; font-size: .9em; display: flex; align-items: center; gap: 8px; }
+  .foot .pdf { margin-left: auto; }
+  .hint { margin-top: 4px; font-size: .75em; color: var(--secondary-text-color); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tab { flex: 1; padding: 6px; border: 1px solid var(--divider-color); border-radius: 8px;
+    background: none; color: var(--primary-text-color); font: inherit; cursor: pointer; }
+  .tab.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
+  .seq { display: flex; flex-wrap: wrap; gap: 3px; min-height: 28px; margin: 6px 0;
+    padding: 4px; border: 1px dashed var(--divider-color); border-radius: 6px; }
+  .step { min-width: 22px; padding: 2px 4px; border-radius: 4px; text-align: center;
+    font-size: .8em; font-weight: 600; border: 1px solid var(--divider-color); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; font-size: .9em; }
+  .stepwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+  .wdl { font-size: .65em; color: var(--secondary-text-color); }
+  .check { font-size: .8em; color: var(--secondary-text-color); gap: 6px; flex-wrap: nowrap; }
+  .check input { margin: 0; }
+  .row input { font: inherit; color: var(--primary-text-color); background: var(--secondary-background-color);
+    border: 1px solid var(--divider-color); border-radius: 4px; padding: 2px 4px; }
+  .count { margin-left: auto; color: var(--secondary-text-color); }
+  .small { font: inherit; font-size: .85em; background: none; border: 1px solid var(--divider-color);
+    border-radius: 6px; padding: 3px 8px; color: var(--primary-text-color); cursor: pointer; }
+  .apply { width: 100%; margin: 4px 0 10px; padding: 8px; border: none; border-radius: 8px;
+    background: var(--primary-color); color: var(--text-primary-color, #fff); font: inherit; cursor: pointer; }
+  .apply.warn { background: var(--warning-color, #ff9800); }
+  .apply[disabled] { opacity: .5; cursor: default; }
+  .ok { margin-top: 8px; color: var(--success-color, green); font-size: .85em; }
+  .info { padding: 12px 4px; color: var(--secondary-text-color); }
+  .msg { margin-top: 8px; color: var(--error-color); font-size: .85em; }
+
+`;
+
+/** Build an element; children are nodes or plain text (never parsed as HTML). */
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  for (const c of children) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return el;
+}
+
+/** Only #rrggbb colors reach a style (anything else: default color). */
+function safeColor(value, fallback = "#3f51b5") {
+  return /^#[0-9a-fA-F]{6}$/.test(value || "") ? value : fallback;
 }
 
 class ShiftLedgerCard extends HTMLElement {
@@ -267,37 +343,48 @@ class ShiftLedgerCard extends HTMLElement {
   _renderCycle(byId) {
     const t = this._t;
     const lang = this._hass?.locale?.language || "fr";
-    const seq = this._pattern
-      .map((id, i) => {
-        const m = id ? byId[id] : null;
-        const bg = m ? m.color : "transparent";
-        const wd = this._alignMonday
-          ? new Date(2024, 0, 1 + (i % 7)).toLocaleDateString(lang, { weekday: "narrow" })
-          : i + 1;
-        return `<span class="stepwrap"><span class="step" style="background:${bg};color:${
-          m ? textColor(m.color) : "inherit"
-        }">${m ? m.abbr : "·"}</span><span class="wdl">${wd}</span></span>`;
-      })
-      .join("");
+    const steps = this._pattern.map((id, i) => {
+      const m = id ? byId[id] : null;
+      const wd = this._alignMonday
+        ? new Date(2024, 0, 1 + (i % 7)).toLocaleDateString(lang, { weekday: "narrow" })
+        : String(i + 1);
+      const step = h("span", { class: "step" }, m ? m.abbr : "·");
+      step.style.background = m ? safeColor(m.color) : "transparent";
+      step.style.color = m ? textColor(m.color) : "inherit";
+      return h("span", { class: "stepwrap" }, step, h("span", { class: "wdl" }, wd));
+    });
     const n = this._cycleDays();
-    return `
-      <div class="hint">${t.cycleHint}</div>
-      <div class="seq">${seq || "&nbsp;"}</div>
-      <div class="row">
-        <button class="small" data-act="pop">${t.removeLast}</button>
-        <button class="small" data-act="reset">${t.clearPattern}</button>
-        <span class="count">${this._pattern.length}</span>
-      </div>
-      <label class="row check"><input type="checkbox" data-field="align" ${
-        this._alignMonday ? "checked" : ""
-      }> ${t.alignMonday}</label>
-      <div class="row">
-        <label>${t.from} <input type="date" data-field="start" value="${this._cycleStart}"></label>
-        <label>${t.to} <input type="date" data-field="end" value="${this._cycleEnd}"></label>
-      </div>
-      <button class="apply ${this._confirming ? "warn" : ""}" data-act="apply" ${
-        this._busy || !this._pattern.length || n < 1 ? "disabled" : ""
-      }>${this._busy ? "…" : this._confirming ? t.confirm.replace("{n}", n) : t.apply}</button>`;
+    const align = h("input", { type: "checkbox", "data-field": "align" });
+    align.checked = this._alignMonday;
+    const startInput = h("input", { type: "date", "data-field": "start" });
+    startInput.value = this._cycleStart;
+    const endInput = h("input", { type: "date", "data-field": "end" });
+    endInput.value = this._cycleEnd;
+    const apply = h(
+      "button",
+      { class: `apply${this._confirming ? " warn" : ""}`, "data-act": "apply" },
+      this._busy ? "…" : this._confirming ? t.confirm.replace("{n}", n) : t.apply
+    );
+    apply.disabled = this._busy || !this._pattern.length || n < 1;
+    return [
+      h("div", { class: "hint" }, t.cycleHint),
+      h("div", { class: "seq" }, ...(steps.length ? steps : ["\u00a0"])),
+      h(
+        "div",
+        { class: "row" },
+        h("button", { class: "small", "data-act": "pop" }, t.removeLast),
+        h("button", { class: "small", "data-act": "reset" }, t.clearPattern),
+        h("span", { class: "count" }, String(this._pattern.length))
+      ),
+      h("label", { class: "row check" }, align, ` ${t.alignMonday}`),
+      h(
+        "div",
+        { class: "row" },
+        h("label", {}, `${t.from} `, startInput),
+        h("label", {}, `${t.to} `, endInput)
+      ),
+      apply,
+    ];
   }
 
   async _downloadPdf() {
@@ -347,131 +434,112 @@ class ShiftLedgerCard extends HTMLElement {
     const now = new Date();
     const todayIso = iso(now.getFullYear(), now.getMonth() + 1, now.getDate());
 
-    let cells = "";
-    for (let i = 0; i < offset; i++) cells += `<div class="cell empty"></div>`;
+    const cells = [];
+    for (let i = 0; i < offset; i++) cells.push(h("div", { class: "cell empty" }));
     for (let d = 1; d <= daysInMonth; d++) {
       const date = iso(this._year, this._month, d);
       const id = this._days[date];
       const model = id ? byId[id] : null;
       const holiday = this._holidays[date];
-      const tip = [holiday, model?.label].filter(Boolean).join(" — ");
-      const badge = id
-        ? `<span class="badge" style="background:${model?.color || "#777"};color:${textColor(
-            model?.color
-          )}">${model ? model.abbr : "?"}</span>`
-        : holiday
-        ? `<span class="badge holiday">${t.holidayAbbr}</span>`
-        : `<span class="badge none"></span>`;
-      cells += `<button class="cell ${date === todayIso ? "today" : ""} ${
-        this._pending.has(date) ? "pending" : ""
-      } ${holiday ? "is-holiday" : ""}" data-date="${date}" title="${tip}">
-          <span class="num">${d}</span>${badge}</button>`;
+      let badge;
+      if (id) {
+        badge = h("span", { class: "badge" }, model ? model.abbr : "?");
+        badge.style.background = safeColor(model?.color, "#777777");
+        badge.style.color = textColor(model?.color);
+      } else if (holiday) {
+        badge = h("span", { class: "badge holiday" }, t.holidayAbbr);
+      } else {
+        badge = h("span", { class: "badge none" });
+      }
+      const classes = ["cell"];
+      if (date === todayIso) classes.push("today");
+      if (this._pending.has(date)) classes.push("pending");
+      if (holiday) classes.push("is-holiday");
+      const cell = h(
+        "button",
+        { class: classes.join(" "), "data-date": date },
+        h("span", { class: "num" }, String(d)),
+        badge
+      );
+      cell.title = [holiday, model?.label].filter(Boolean).join(" — ");
+      cells.push(cell);
     }
 
-    const chips = this._models
-      .map(
-        (m) => `<button class="chip ${this._mode === "days" && this._tool === m.id ? "sel" : ""}" data-tool="${m.id}"
-          style="--c:${m.color};--t:${textColor(m.color)}" title="${m.label}">
-          <b>${m.abbr}</b><span>${m.name}</span></button>`
-      )
-      .join("");
+    const chips = this._models.map((m) => {
+      const chip = h(
+        "button",
+        {
+          class: `chip${this._mode === "days" && this._tool === m.id ? " sel" : ""}`,
+          "data-tool": m.id,
+        },
+        h("b", {}, m.abbr),
+        h("span", {}, m.name)
+      );
+      chip.title = m.label || m.name;
+      chip.style.setProperty("--c", safeColor(m.color));
+      chip.style.setProperty("--t", textColor(m.color));
+      return chip;
+    });
+    if (this._mode === "cycle") {
+      chips.push(
+        h("button", { class: "chip", "data-tool": "__empty__" }, h("b", {}, "·"), h("span", {}, t.empty))
+      );
+    } else {
+      chips.push(
+        h(
+          "button",
+          { class: `chip eraser${this._tool === "__erase__" ? " sel" : ""}`, "data-tool": "__erase__" },
+          h("b", {}, "⌫"),
+          h("span", {}, t.eraser)
+        )
+      );
+    }
 
     let body;
-    if (!this._loaded) body = `<div class="info">…</div>`;
-    else if (!this._entry) body = `<div class="info">${t.noPlanning}</div>`;
-    else if (!this._models.length) body = `<div class="info">${t.noModel}</div>`;
-    else
-      body = `
-        <div class="tabs">
-          <button class="tab ${this._mode === "days" ? "on" : ""}" data-mode="days">${t.modeDays}</button>
-          <button class="tab ${this._mode === "cycle" ? "on" : ""}" data-mode="cycle">${t.modeCycle}</button>
-        </div>
-        <div class="chips">${chips}
-          ${
-            this._mode === "cycle"
-              ? `<button class="chip" data-tool="__empty__"><b>·</b><span>${t.empty}</span></button>`
-              : `<button class="chip eraser ${this._tool === "__erase__" ? "sel" : ""}" data-tool="__erase__">
-            <b>⌫</b><span>${t.eraser}</span></button>`
-          }
-        </div>
-        ${this._mode === "cycle" ? this._renderCycle(byId) : ""}
-        <div class="nav">
-          <button class="arrow" data-nav="-1">‹</button>
-          <span class="month">${monthName}</span>
-          <button class="arrow" data-nav="1">›</button>
-        </div>
-        <div class="grid">${weekdays.map((w) => `<div class="wd">${w}</div>`).join("")}${cells}</div>
-        <div class="foot">${t.worked} : <b>${fmtMinutes(this._monthWorked())}</b>
-          <button class="small pdf" data-act="pdf">📄 ${t.pdf}</button></div>
-        <div class="hint">${t.hint}${
-          Object.keys(this._holidays).length ? `<br>${t.holidayHint}` : ""
-        }</div>`;
+    if (!this._loaded) body = [h("div", { class: "info" }, "…")];
+    else if (!this._entry) body = [h("div", { class: "info" }, t.noPlanning)];
+    else if (!this._models.length) body = [h("div", { class: "info" }, t.noModel)];
+    else {
+      const hint = h("div", { class: "hint" }, t.hint);
+      if (Object.keys(this._holidays).length) hint.append(h("br"), t.holidayHint);
+      body = [
+        h(
+          "div",
+          { class: "tabs" },
+          h("button", { class: `tab${this._mode === "days" ? " on" : ""}`, "data-mode": "days" }, t.modeDays),
+          h("button", { class: `tab${this._mode === "cycle" ? " on" : ""}`, "data-mode": "cycle" }, t.modeCycle)
+        ),
+        h("div", { class: "chips" }, ...chips),
+        ...(this._mode === "cycle" ? this._renderCycle(byId) : []),
+        h(
+          "div",
+          { class: "nav" },
+          h("button", { class: "arrow", "data-nav": "-1" }, "‹"),
+          h("span", { class: "month" }, monthName),
+          h("button", { class: "arrow", "data-nav": "1" }, "›")
+        ),
+        h("div", { class: "grid" }, ...weekdays.map((w) => h("div", { class: "wd" }, w)), ...cells),
+        h(
+          "div",
+          { class: "foot" },
+          `${t.worked} : `,
+          h("b", {}, fmtMinutes(this._monthWorked())),
+          h("button", { class: "small pdf", "data-act": "pdf" }, `📄 ${t.pdf}`)
+        ),
+        hint,
+      ];
+    }
 
     const title = this._config.title ?? this._entry?.title ?? "Planning";
-    this.shadowRoot.innerHTML = `
-      <style>
-        ha-card { padding: 12px; }
-        .title { font-size: 1.2em; font-weight: 500; margin: 0 4px 8px; }
-        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .chip { display: flex; align-items: center; gap: 6px; border: 2px solid transparent;
-          border-radius: 16px; padding: 3px 10px 3px 3px; background: var(--secondary-background-color);
-          color: var(--primary-text-color); font: inherit; cursor: pointer; }
-        .chip b { background: var(--c, #777); color: var(--t, #fff); border-radius: 12px;
-          min-width: 24px; padding: 2px 6px; text-align: center; font-size: .85em; }
-        .chip.eraser b { background: var(--disabled-text-color); color: #fff; }
-        .chip.sel { border-color: var(--primary-color); }
-        .nav { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 6px; }
-        .month { font-weight: 500; text-transform: capitalize; }
-        .arrow { font-size: 1.6em; background: none; border: none; color: var(--primary-color);
-          cursor: pointer; padding: 0 12px; }
-        .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-        .wd { text-align: center; font-size: .75em; color: var(--secondary-text-color); padding-bottom: 2px; }
-        .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0;
-          border: 1px solid var(--divider-color); border-radius: 6px; background: none;
-          color: var(--primary-text-color); font: inherit; cursor: pointer; min-height: 48px; }
-        .cell.empty { border: none; cursor: default; }
-        .cell.today { border: 2px solid var(--primary-color); }
-        .cell.pending { opacity: .45; }
-        .num { font-size: .8em; }
-        .badge { border-radius: 4px; font-size: .75em; font-weight: 600; min-width: 26px;
-          padding: 1px 3px; text-align: center; }
-        .badge.holiday { border: 1px dashed var(--error-color); color: var(--error-color); }
-        .cell.is-holiday .num { color: var(--error-color); font-weight: 600; }
-        .badge.none { border: 1px dashed var(--divider-color); height: 1.2em; }
-        .foot { margin-top: 10px; font-size: .9em; display: flex; align-items: center; gap: 8px; }
-        .foot .pdf { margin-left: auto; }
-        .hint { margin-top: 4px; font-size: .75em; color: var(--secondary-text-color); }
-        .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
-        .tab { flex: 1; padding: 6px; border: 1px solid var(--divider-color); border-radius: 8px;
-          background: none; color: var(--primary-text-color); font: inherit; cursor: pointer; }
-        .tab.on { background: var(--primary-color); color: var(--text-primary-color, #fff); border-color: var(--primary-color); }
-        .seq { display: flex; flex-wrap: wrap; gap: 3px; min-height: 28px; margin: 6px 0;
-          padding: 4px; border: 1px dashed var(--divider-color); border-radius: 6px; }
-        .step { min-width: 22px; padding: 2px 4px; border-radius: 4px; text-align: center;
-          font-size: .8em; font-weight: 600; border: 1px solid var(--divider-color); }
-        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; font-size: .9em; }
-        .stepwrap { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
-        .wdl { font-size: .65em; color: var(--secondary-text-color); }
-        .check { font-size: .8em; color: var(--secondary-text-color); gap: 6px; flex-wrap: nowrap; }
-        .check input { margin: 0; }
-        .row input { font: inherit; color: var(--primary-text-color); background: var(--secondary-background-color);
-          border: 1px solid var(--divider-color); border-radius: 4px; padding: 2px 4px; }
-        .count { margin-left: auto; color: var(--secondary-text-color); }
-        .small { font: inherit; font-size: .85em; background: none; border: 1px solid var(--divider-color);
-          border-radius: 6px; padding: 3px 8px; color: var(--primary-text-color); cursor: pointer; }
-        .apply { width: 100%; margin: 4px 0 10px; padding: 8px; border: none; border-radius: 8px;
-          background: var(--primary-color); color: var(--text-primary-color, #fff); font: inherit; cursor: pointer; }
-        .apply.warn { background: var(--warning-color, #ff9800); }
-        .apply[disabled] { opacity: .5; cursor: default; }
-        .ok { margin-top: 8px; color: var(--success-color, green); font-size: .85em; }
-        .info { padding: 12px 4px; color: var(--secondary-text-color); }
-        .msg { margin-top: 8px; color: var(--error-color); font-size: .85em; }
-      </style>
-      <ha-card>
-        <div class="title">${title}</div>
-        ${body}
-        ${this._message ? `<div class="${this._message.startsWith(t.error) ? "msg" : "ok"}">${this._message}</div>` : ""}
-      </ha-card>`;
+    const card = h("ha-card", {}, h("div", { class: "title" }, String(title)), ...body);
+    if (this._message) {
+      card.append(
+        h("div", { class: this._message.startsWith(t.error) ? "msg" : "ok" }, this._message)
+      );
+    }
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    this.shadowRoot.replaceChildren(style, card);
 
     this.shadowRoot.querySelectorAll("[data-tool]").forEach((el) =>
       el.addEventListener("click", () => {
