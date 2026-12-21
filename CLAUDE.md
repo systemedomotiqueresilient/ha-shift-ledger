@@ -63,17 +63,20 @@ Intégration Home Assistant du projet Système Domotique Résilient (SDR).
 
 ## Liste de fin de version (obligatoire)
 1. CHANGELOG et versions cohérents (VERSION, manifest, const, CARD_VERSION).
-2. Fiche Notion « Fiche intégration — Shift Ledger » à jour (version, statut, HA minimum, installation, date, journal).
-3. Fichier MD de la fiche remis à Mathieu pour le site (modèle : note 25/26 d'Evernote).
-4. Ligne de la page Notion « Suivi des intégrations SDR au Marketplace » à jour.
-5. Entrée dans la note 02 d'Evernote (version, commit, points 2 à 4).
-6. Bundle avec HEAD, identité Git conforme.
+2. Fiche du site : `src/content/integrations/shift-ledger.md` dans le dépôt sdr-site (seule cette fiche).
+3. Ligne « Shift Ledger » de SUIVI.md dans le dépôt sdr-suivi-integrations (commit « Shift Ledger : … »).
+4. Entrée dans la note 02 d'Evernote (version, commit, points 2 et 3).
+5. Bundle avec HEAD, identité Git conforme.
 
-## Tests
-```
-pip install -r requirements_test.txt
-pytest --cov
-ruff check . && ruff format --check .
-python tools/iqs_check.py custom_components/shift_ledger
-cd tests/frontend && npm install && npm test   # carte (jsdom)
-```
+## Revue au catalogue (PR hacs/default #16313)
+- Après une demande de changements, la PR passe en brouillon : cliquer « Ready for review ».
+- Après chaque fusion d'une autre PR, faire vérifier sur la page de la PR : pas en brouillon, pas de
+  conflit dans « Merge info », contrôles au vert. Conflit : rebase de la branche dans le clone du fork
+  de hacs/default, 1 fichier et 1 ligne, `push --force-with-lease`, sans commentaire.
+- Pendant la revue : aucune release sauf demande du relecteur ; un commit de documentation seule est permis.
+- À la prochaine version autorisée : modèles ha-sdr templates (README.md anglais + README.fr.md,
+  ROADMAP sans « Fait », workflows avec build-zip et contrôle description/topics), garde de tests
+  « aucun accès disque sur la boucle » d'Entity Brief.
+
+## Contribuer
+- `CONTRIBUTING.md` : copie exacte de ha-sdr templates 1.1.0 (SHA-256 b3a2985a…cf394), jamais modifiée ici.

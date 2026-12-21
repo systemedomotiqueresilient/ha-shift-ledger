@@ -284,6 +284,12 @@ ruff check . && ruff format --check .
 python tools/check_manifest.py custom_components/shift_ledger/manifest.json VERSION && python tools/iqs_check.py custom_components/shift_ledger
 ```
 
+## Contribuer / Contributing
+
+Les issues sont bienvenues. Les pull requests seulement après l'accord explicite du mainteneur dans une issue : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Issues are welcome. Pull requests only after the maintainer's explicit approval in an issue: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence / License
 
 MIT — voir [LICENSE](LICENSE).
