@@ -40,17 +40,15 @@ Prérequis : Home Assistant 2026.3 ou plus récent.
 Ce bouton ouvre le dépôt dans le Marketplace (HA 2026.11 et plus) ou dans HACS (versions précédentes).
 
 **Marketplace (Home Assistant 2026.11 et plus)**
-1. *Paramètres → Marketplace* → rechercher « Shift Ledger ». Tant qu'elle n'est pas au catalogue :
-   « Ajouter grâce à un lien » (en haut à droite), avec un compte GitHub connecté, puis
-   `https://github.com/systemedomotiqueresilient/ha-shift-ledger`.
+1. *Paramètres → Marketplace* → rechercher « Shift Ledger » (au catalogue officiel depuis le
+   28 décembre 2026).
 2. *Installer* → choisir la version → *Installer*, puis redémarrer si une réparation le demande.
 3. Les mises à jour apparaissent dans *Paramètres → Mises à jour*. Seules les versions stables sont
    proposées ; pour les préversions, activer l'entité « Pre-release » du dépôt
    (*Paramètres → Appareils et services → Marketplace*).
 
 **HACS (Home Assistant 2026.3 à 2026.10)**
-1. HACS → ⋮ → *Dépôts personnalisés* → `https://github.com/systemedomotiqueresilient/ha-shift-ledger`,
-   catégorie *Intégration* → télécharger → redémarrer.
+1. HACS → rechercher « Shift Ledger » → télécharger → redémarrer.
 
 <!-- ha-marketplace:exclude-end -->
 
@@ -251,12 +249,10 @@ Installation (Home Assistant 2026.3 or newer):
 
 [![Open in the Marketplace or HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=systemedomotiqueresilient&repository=ha-shift-ledger&category=integration)
 
-- **Marketplace (HA 2026.11+)**: *Settings → Marketplace* → search "Shift Ledger", or, until it is in
-  the catalog, "Add from link" (top right, with a GitHub account connected) with
-  `https://github.com/systemedomotiqueresilient/ha-shift-ledger` → *Install*. Only stable releases are
+- **Marketplace (HA 2026.11+)**: *Settings → Marketplace* → search "Shift Ledger" (in the official
+  catalog since 28 December 2026) → *Install*. Only stable releases are
   offered; enable the repository's "Pre-release" entity to get pre-releases.
-- **HACS (HA 2026.3 to 2026.10)**: HACS → ⋮ → *Custom repositories* → the same address, category
-  *Integration* → download → restart.
+- **HACS (HA 2026.3 to 2026.10)**: HACS → search "Shift Ledger" → download → restart.
 
 <!-- ha-marketplace:exclude-end -->
 

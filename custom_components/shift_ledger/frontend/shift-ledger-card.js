@@ -2,7 +2,7 @@
  * Shift Ledger card — pick a shift model, tap the days.
  * Served by the shift_ledger integration, no build step, no dependency.
  */
-const CARD_VERSION = "0.8.1";
+const CARD_VERSION = "0.8.2";
 
 const I18N = {
   fr: {

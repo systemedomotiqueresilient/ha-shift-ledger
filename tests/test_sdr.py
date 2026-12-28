@@ -93,3 +93,44 @@ async def test_admin_target_in_flows(hass: HomeAssistant, local_calendar) -> Non
         {"notify_target": "bad", "reminder_time": "19:00:00", "tomorrow_mode": "changes"},
     )
     assert result["errors"] == {"notify_target": "invalid_target"}
+
+
+async def test_admin_target_change_alone_reloads(hass: HomeAssistant, local_calendar) -> None:
+    """Changing only the admin phone reloads the entry (review of hacs/default #16313)."""
+    from unittest.mock import patch
+
+    result = await hass.config_entries.flow.async_init("shift_ledger", context={"source": "user"})
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "Alex", "calendar_entity": local_calendar}
+    )
+    await hass.async_block_till_done()
+    entry = hass.config_entries.async_entries("shift_ledger")[0]
+
+    async def settings(target: str):
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        flow = await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"next_step_id": "settings"}
+        )
+        return await hass.config_entries.options.async_configure(
+            flow["flow_id"], {"calendar_entity": local_calendar, "admin_notify_target": target}
+        )
+
+    await settings("")  # first save copies the calendar into the options
+    await hass.async_block_till_done()
+
+    with patch.object(
+        hass.config_entries,
+        "async_schedule_reload",
+        wraps=hass.config_entries.async_schedule_reload,
+    ) as reload:
+        result = await settings("notify.pixel")
+        await hass.async_block_till_done()
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        assert entry.data["admin_notify_target"] == "notify.pixel"
+        reload.assert_called_once_with(entry.entry_id)
+
+        reload.reset_mock()
+        await settings("notify.pixel")  # nothing changed: no extra reload
+        await hass.async_block_till_done()
+        reload.assert_not_called()
+    assert entry.state.value == "loaded"

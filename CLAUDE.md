@@ -68,7 +68,7 @@ Intégration Home Assistant du projet Système Domotique Résilient (SDR).
 4. Entrée dans la note 02 d'Evernote (version, commit, points 2 et 3).
 5. Bundle avec HEAD, identité Git conforme.
 
-## Revue au catalogue (PR hacs/default #16313)
+## Catalogue : PR hacs/default #16313 fusionnée le 2026-12-28 (gel levé)
 - Après une demande de changements, la PR passe en brouillon : cliquer « Ready for review ».
 - Après chaque fusion d'une autre PR, faire vérifier sur la page de la PR : pas en brouillon, pas de
   conflit dans « Merge info », contrôles au vert. Conflit : rebase de la branche dans le clone du fork

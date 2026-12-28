@@ -6,6 +6,18 @@ Shift Ledger s'appelait **Shift Planner** (domaine `shift_planner`, dépôt
 `systemedomotiqueresilient/ha-shift-planner`) jusqu'à la 0.7.1 : les entrées ci-dessous jusqu'à la
 0.7.1 utilisent l'ancien nom.
 
+## [0.8.2] - 2026-12-28
+
+### Corrigé
+- Options, écran « Calendrier, personne et téléphone admin » : changer seulement le téléphone admin
+  recharge maintenant l'intégration ; avant, l'ancienne cible restait utilisée jusqu'au redémarrage
+  (`OptionsFlowWithReload` ne recharge que si les options changent). Remarque de la revue du
+  catalogue (PR hacs/default #16313).
+
+### Modifié
+- README : Shift Ledger est au catalogue officiel (Marketplace et HACS) depuis le 28 décembre 2026 ;
+  plus d'ajout par lien ni de dépôt personnalisé.
+
 ## [0.8.1] - 2026-12-18
 
 ### Sécurité

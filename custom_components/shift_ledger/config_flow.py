@@ -284,19 +284,23 @@ class ShiftLedgerOptionsFlow(OptionsFlowWithReload):
             if not calendar_is_writable(self.hass, user_input[CONF_CALENDAR]):
                 errors[CONF_CALENDAR] = "calendar_not_writable"
             if not errors:
+                options = {
+                    **self.config_entry.options,
+                    CONF_CALENDAR: user_input[CONF_CALENDAR],
+                    CONF_PERSON: user_input.get(CONF_PERSON),
+                    CONF_HOLIDAY_CALENDAR: user_input.get(CONF_HOLIDAY_CALENDAR),
+                }
+                admin_changed = self.config_entry.data.get(CONF_ADMIN_NOTIFY_TARGET) != admin
                 # Convention admin_phone: the target lives in entry.data.
                 self.hass.config_entries.async_update_entry(
                     self.config_entry,
                     data={**self.config_entry.data, CONF_ADMIN_NOTIFY_TARGET: admin},
                 )
-                return self.async_create_entry(
-                    data={
-                        **self.config_entry.options,
-                        CONF_CALENDAR: user_input[CONF_CALENDAR],
-                        CONF_PERSON: user_input.get(CONF_PERSON),
-                        CONF_HOLIDAY_CALENDAR: user_input.get(CONF_HOLIDAY_CALENDAR),
-                    }
-                )
+                if admin_changed and options == dict(self.config_entry.options):
+                    # OptionsFlowWithReload only reloads when the options change:
+                    # reload here so the new admin target is used right away.
+                    self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+                return self.async_create_entry(data=options)
         return self.async_show_form(
             step_id="settings",
             data_schema=_settings_schema(self.hass, user_input or self._options, with_name=False),
